@@ -128,6 +128,9 @@ every path this skill writes to or passes on:
 3. Using filename, folder location, and content summary *together* — the correlation
    between them is the actual signal, not any one alone — group files into recurring
    patterns:
+   - **Folder locations first**: before writing any rule, look for folders that move
+     between places (see "Folder locations" below). Files from all places of such a
+     folder count together as examples of the same rule.
    - **Abstract rules**: a small number (aim for 3–8) of overarching conventions most
      or all files share to some degree — e.g. a date-prefix format, a language, a
      casing style, a top-level category-folder scheme.
@@ -145,7 +148,8 @@ every path this skill writes to or passes on:
    `THEN target filename` (no other columns — see "Output format" below). Precede
    them with a short preamble: scan roots used, total files found, how many were read
    for content vs. classified by name/extension only, and a one-line reminder that
-   target paths/filenames are templates. Print all of this in the chat response.
+   target paths/filenames are templates. If step 3 found folder groups, the preamble
+   also carries their `Folder locations` lines. Print all of this in the chat response.
 5. Resolve the result file target:
    - `--output <path>` given, and `<path>` resolves to an existing directory → target
      is `<path>\<default filename>` (below).
@@ -171,16 +175,57 @@ every path this skill writes to or passes on:
    ```
    This archives any prior version of that exact target and writes the new one; it
    prints the final saved path to stdout — read that back rather than re-deriving it
-   yourself.
+   yourself. It first checks the `Folder locations` lines; on an error it saves nothing
+   and names the line and the problem. Correct the temporary file and run it again;
+   never drop the line just to get past the check.
 8. Report back to the user: the final saved path, and the preamble summary (scan
    roots, file counts). The two tables were already shown in step 4 — no need to
    repeat them in full again, just confirm they were saved.
    **Name the version** in this report, the second and last time in the run:
    "Filename Pattern Inductor vX.Y.Z", the version from the heading of this file.
 
+## Folder locations
+
+Some folders move as a whole, typically year folders that the user puts into an archive
+some day. Only the user decides when, so no rule may depend on it. The rule file lists
+the places such a folder can have, and the downstream skill takes the one that exists.
+
+**Detect.** From the enumerated paths, look for a group where all of this holds:
+
+- Folders of the same kind (same name pattern, e.g. four-digit years) stand in two or
+  more places below one common root. The places may come from different scan roots.
+- One place is the other plus an intermediate folder (`Archiv`, `Archive`, `old`, …):
+  `<Root>/<YYYY>/` and `<Root>/Archive/<YYYY>/`.
+- The folders have a similar substructure in both places.
+- Each place holds **at least 2** such folders. Fewer is not a group.
+
+**Do not guess.** If it is unclear whether both places hold the same kind of folder at
+different times (the substructures differ noticeably, or the same folder name exists in
+both places), show the user the paths and ask before writing rules. No group → no line.
+
+**Write rules for the first place only.** The first path of the line is the one the
+rules use; it also applies to a folder that exists nowhere yet, such as a new year.
+Normally that is the place without the intermediate folder. The `THEN target path` of
+every rule for these folders starts with exactly that path. No second rule for the
+archive, no path alternatives, no year limits in `IF` or `THEN`.
+
+**Format of the line**, one per group, in the preamble before `## Abstract rules`:
+
+- The label `**Folder locations:**` is fixed and English, whatever language the rest of
+  the file has.
+- At least two paths, comma-separated, each in its own backticks, nothing else after them.
+- Every path starts with a root placeholder (`<Name>`, letters and digits only), never
+  with a real drive path. Name in the preamble which real folder the root stands for.
+- All paths of a line contain the same placeholders.
+- A placeholder made only of `Y`, `M`, `D` (`<YYYY>`) matches exactly that many digits;
+  any other matches one folder name.
+
 ## Output format
 
 ```
+<preamble>
+- **Folder locations:** `<Root>/<YYYY>/`, `<Root>/Archive/<YYYY>/`
+
 ## Abstract rules
 
 | IF | THEN target path | THEN target filename |
@@ -195,7 +240,27 @@ every path this skill writes to or passes on:
 ```
 
 No `confidence` column and no merged single table — always these two separate
-sections, in this order.
+sections, in this order. The `Folder locations` line appears once per folder group and
+is omitted when there is none.
+
+Example with a folder group (all names invented):
+
+```
+- `<ClubRoot>` stands for `X:/Example Club`.
+- **Folder locations:** `<ClubRoot>/<YYYY>/`, `<ClubRoot>/Archive/<YYYY>/`
+
+## Abstract rules
+
+| IF | THEN target path | THEN target filename |
+|---|---|---|
+| Any document that belongs to one year | `<ClubRoot>/<YYYY>/<Category>/` | `<YYYY-MM-DD>_<short-description>.<ext>` |
+
+## Concrete / case-based rules
+
+| IF | THEN target path | THEN target filename |
+|---|---|---|
+| Minutes of a board meeting (5 matching files) | `<ClubRoot>/<YYYY>/Minutes/` | `<YYYY-MM-DD>_Board-Minutes.pdf` |
+```
 
 ## Example rules (illustrates expected granularity — not literal output)
 
@@ -222,6 +287,8 @@ sections, in this order.
 - `scripts/test_save_versioned_result.py` — its test suite.
 - `scripts/write_batch_result.py` — writes one subagent's JSONL batch result to
   `<results dir>/r<NNN>.jsonl` (step 2); validates lines, never overwrites.
+- `scripts/folder_locations.py` — format check for the `Folder locations` lines; called
+  by `save_versioned_result.py` in step 7, also runnable on a file by itself.
 - `scripts/paths.py` — shared path normalization: maps `/c/...` and `/mnt/c/...` to
-  their drive, rejects rooted paths without a drive. Both scripts above use it.
+  their drive, rejects rooted paths without a drive. The scripts above use it.
 - `README.md` — human-facing usage guide + installation notes.
