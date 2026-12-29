@@ -85,3 +85,11 @@ Follow-up: user approved a **public** GitHub remote. Created `automatix/filename
 **Done** – [#16](https://github.com/automatix/filename-pattern-inductor/issues/16). Cause: `SKILL.md` step 2 left the hand-off of subagent batch results undefined, so the run improvised scratch paths that crossed shells. A third symptom was a file `C:Users...process_batch.py` in the repo root (an unquoted backslash path through Git Bash). It held private data, so it was moved to the session scratchpad, not committed. Added `scripts/paths.py` (maps `/c/...` and `/mnt/c/...` to their drive, rejects rooted paths without a drive), `scripts/write_batch_result.py` (subagents pipe JSONL to it), `save_versioned_result.py` now normalizes its paths, and `SKILL.md` has a "Paths across shells" section plus one fixed results directory in `C:/...` form. Tests use synthetic paths only, plus a `--help` start test for every shipped script.
 
 **Result** – Released `v0.3.1` (patch: bug fix). `45` tests pass.
+
+## 2026-12-29 — `Folder locations` line (#18)
+
+**Request** – Change request from the `files-organizer` project: rule files must carry a `**Folder locations:**` line naming all places a folder can have (year folders that are later archived), with detection, uniform rules, a scripted format check, tests and docs.
+
+**Done** – [#18](https://github.com/automatix/filename-pattern-inductor/issues/18): `SKILL.md` section "Folder locations" (detection with at least `2` folders per place, ask when unclear, rules name the first path only, format) and an invented example in "Output format". New `scripts/folder_locations.py`, called by `save_versioned_result.py` before anything is archived or written; stricter than the consumer's parser, which silently ignores a misspelled label. The briefing stayed unchanged. Comment on [#15](https://github.com/automatix/filename-pattern-inductor/issues/15): updates must preserve the line and hand-added rules.
+
+**Result** – Released `v0.4.0` (minor: new output element, old files stay valid). `65` tests pass; the `SKILL.md` example parses with `files-organizer` `v0.3.0` without a warning. Not verified: detection in a real run over real folders (out of scope).

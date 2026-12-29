@@ -1,6 +1,6 @@
 # Version
 
-v0.3.1
+v0.4.0
 
 The same version stands in the heading of `SKILL.md`, at the end of its front-matter
 `description`, and under the title of `README.md`. `tests/test_version_consistency.py` fails

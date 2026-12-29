@@ -51,6 +51,12 @@ Two very different kinds of "logic" live here, deliberately kept separate:
 - **`scripts/write_batch_result.py`** is where a content-read subagent saves its JSONL
   batch result (`<results dir>/r<NNN>.jsonl`); `SKILL.md` fixes the results directory
   once and hands it to every subagent verbatim.
+- **`scripts/folder_locations.py`** checks the optional `**Folder locations:**` preamble
+  lines; `save_versioned_result.py` calls it before it archives or writes anything. The
+  format is dictated by the consumer, the `files-organizer` skill (`folder_locations` and
+  `places` in its `scripts/rules.py`): change it only together with that parser. The check
+  is stricter than the parser on purpose, because the parser silently ignores a
+  misspelled label.
 - **`scripts/paths.py`** normalizes every path the scripts take: Git Bash (`/c/...`) and
   WSL (`/mnt/c/...`) spellings map to their drive, a rooted path without a drive is
   rejected. Without it, native Windows Python resolves such paths against the current

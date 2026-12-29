@@ -22,6 +22,10 @@ Both paths go through `paths.py`: a Git Bash (`/c/...`) or WSL (`/mnt/c/...`)
 spelling lands on the drive it names, and a rooted path without a drive is
 rejected instead of being written to the current drive.
 
+Before anything is archived or written, the content is checked with
+`folder_locations.py`; a malformed `Folder locations` line aborts the save and
+leaves every existing file untouched.
+
 Prints only the final written path to stdout; diagnostics go to stderr.
 """
 
@@ -33,6 +37,7 @@ import shutil
 import sys
 from pathlib import Path
 
+from folder_locations import check as check_folder_locations
 from paths import normalize_path, path_arg
 
 VERSION_SUFFIX_RE = re.compile(r"_v(\d+)$", re.IGNORECASE)
@@ -129,6 +134,13 @@ def main() -> int:
         content = args.content_file.read_text(encoding="utf-8")
     except OSError as exc:
         print(f"error: could not read --content-file: {exc}", file=sys.stderr)
+        return 1
+
+    errors = check_folder_locations(content)
+    if errors:
+        for error in errors:
+            print(f"error: {error}", file=sys.stderr)
+        print("error: nothing was saved; correct --content-file and run again", file=sys.stderr)
         return 1
 
     out_path = save_versioned_result(args.target, content)

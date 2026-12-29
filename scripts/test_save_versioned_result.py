@@ -163,6 +163,30 @@ class TestCli(TempDirCase):
         expected = self.dir / "report_v01.md"
         self.assertEqual(result.stdout.strip(), str(expected))
 
+    def test_malformed_folder_locations_save_nothing(self) -> None:
+        live = self.dir / "report_v01.md"
+        live.write_text("old", encoding="utf-8")
+        content_file = self.dir / "content.txt"
+        content_file.write_text("- **Folder locations:** `<DocsRoot>/<YYYY>/`\n", encoding="utf-8")
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT_PATH),
+                "--target",
+                str(self.dir / "report.md"),
+                "--content-file",
+                str(content_file),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("at least two paths", result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(live.read_text(encoding="utf-8"), "old")
+        self.assertFalse((self.dir / "archive").exists())
+        self.assertFalse((self.dir / "report_v02.md").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

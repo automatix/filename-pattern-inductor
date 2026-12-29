@@ -1,6 +1,6 @@
 # Filename Pattern Inductor
 
-Version v0.3.1. Every run opens with a short briefing and names this version again in its closing report.
+Version v0.4.0. Every run opens with a short briefing and names this version again in its closing report.
 
 A Claude Code Skill that reverse-engineers a filename/placement rule-set from an
 existing, already-organized collection of files. Point it at one or more folders and
@@ -59,6 +59,21 @@ result file:
 (e.g. `<Vendor>`, `<YYYY-MM-DD>`), not literal paths copied from the scanned folders —
 the point is a reusable pattern, not a transcript of what was found.
 
+### Folders that move between places
+
+Year folders are often moved into an archive at some point. If the scan finds the same
+kind of folder in two places (at least `2` folders in each), the file names both places
+in one line before the tables:
+
+```
+- **Folder locations:** `<ClubRoot>/<YYYY>/`, `<ClubRoot>/Archive/<YYYY>/`
+```
+
+The rules use only the first path; the downstream skill takes the place where the folder
+exists. If it is unclear whether both places belong together, the skill asks. The format is
+checked before saving (`scripts/folder_locations.py`): a malformed line saves nothing. A
+file without the line is valid.
+
 ## Default output path and versioning
 
 With no `--output`, the result is saved to the **session's current working
@@ -84,7 +99,8 @@ the one already used by the `healthdb-coverage` skill.
    up front, so only paths come back to the main context.
 4. Correlates filename, folder location, and content to induce abstract and
    concrete/case-based rules (a concrete rule needs at least `2` consistent example
-   files before it's promoted — a single example is noise, not a rule).
+   files before it's promoted — a single example is noise, not a rule). Folders that
+   exist in two places, such as an archive, share one set of rules.
 5. Renders the two tables, prints them, and saves them via
    `scripts/save_versioned_result.py`.
 
@@ -136,9 +152,12 @@ that the briefing exists. Raise the version in all four places together.
 - `scripts/paths.py` — shared path normalization: maps Git Bash (`/c/...`) and WSL
   (`/mnt/c/...`) paths to their drive and rejects rooted paths without a drive, so
   nothing is written to the current drive by mistake.
-- `scripts/test_paths.py`, `scripts/test_write_batch_result.py` — their test suites.
+- `scripts/folder_locations.py` — format check for the `Folder locations` lines, run
+  before every save.
+- `scripts/test_folder_locations.py`, `scripts/test_paths.py`, `scripts/test_write_batch_result.py` — their test suites.
 - `references/briefing.md` — the short how-to shown at the start of every run.
 - `VERSION.md` — the skill version, machine-readable.
 - `tests/test_version_consistency.py` — checks that every declared version agrees.
 - `tests/test_scripts_start.py` — checks that every shipped script answers `--help`.
+- `tests/test_folder_locations_docs.py` — checks the documented `Folder locations` examples.
 - `README.md` — this document.
