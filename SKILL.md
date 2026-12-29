@@ -1,12 +1,12 @@
 ---
 name: induct-names
-description: Recursively scans one or more directories, correlates each file's name, location, and content, and induces a two-tier filename/placement rule-set (abstract general conventions plus concrete per-recurring-case rules) as two Markdown tables — printed in chat and saved to a versioned result file. Invoke as /induct-names followed by a directory, a list file, or several directories one per line, optionally --output <path>. Version v0.3.1.
+description: Recursively scans one or more directories, correlates each file's name, location, and content, and induces a two-tier filename/placement rule-set (abstract general conventions plus concrete per-recurring-case rules) as two Markdown tables — printed in chat and saved to a versioned result file. Invoke as /induct-names followed by a directory, a list file, or several directories one per line, optionally --output <path>. Version v0.4.0.
 argument-hint: "<directory | list-file | one directory per line> [--output <path>]"
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Bash, PowerShell
 ---
 
-# Filename Pattern Inductor (v0.3.1)
+# Filename Pattern Inductor (v0.4.0)
 
 Reverse-engineers a filename/placement rule-set from an existing, already-organized
 collection of files: point it at one or more folders and it infers "content like

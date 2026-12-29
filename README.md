@@ -1,6 +1,6 @@
 # Filename Pattern Inductor
 
-Version v0.3.1. Every run opens with a short briefing and names this version again in its closing report.
+Version v0.4.0. Every run opens with a short briefing and names this version again in its closing report.
 
 A Claude Code Skill that reverse-engineers a filename/placement rule-set from an
 existing, already-organized collection of files. Point it at one or more folders and
